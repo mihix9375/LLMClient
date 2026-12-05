@@ -15,7 +15,7 @@ pub fn cli_help_text(version: &str) -> String {
   answer <id> <qid> <text>, interrupt <id> <text>, compact <cid> [focus],\n\
   memory [list|add|delete], schedules [list|add|delete], share <cid> [list|add|remove],\n\
   files <cid> [path], upload <cid> <file...>, classify <text>,\n\
-  settings, configure, preset <code|balanced|creative>, reset-sampling, gui-settings,\n\
+  settings, configure, preset <code|balanced|creative|chat>, reset-sampling, gui-settings,\n\
   models [status|start|stop|restart|perf], perf, autotune, tune-status, tune-apply,\n\
   windows, standby, help, version\n\n\
 主なオプション:\n\
@@ -62,7 +62,7 @@ pub const SLASH_HELP: &str = "\
   /cancel [id]  /interrupt <id> <文> ジョブ中断 / 実行中への追加指示
   /multi (/end で送信, /cancel 中止) 複数行入力
 
-[agy スラッシュコマンド (Direct 27B)]
+[agy スラッシュコマンド (Direct)]
   /plan <task>  /goal <task>        計画作成 / 完遂自律ループ
   /grill-me <topic>  /boost <task>  設計インタビュー / 推論強化
   /teamwork <task>  /browser <task> 工程分離完遂 / Web・画面調査優先
@@ -77,7 +77,7 @@ pub const SLASH_HELP: &str = "\
 
 [モデル・設定・PC操作]
   /mode [standard|chat|coding|pc_control]  /effort [none|low|medium|xhigh]
-  /role [planner|worker]  /plan [on|off]   /preset <code|balanced|creative>
+  /role [planner|worker]  /plan [on|off]   /preset <code|balanced|creative|chat>
   /reset-sampling  /budget <N>  /context <N>  /tokens <N>
   /temp /top-p /top-k /min-p /repeat-penalty /presence-penalty /frequency-penalty <値>
   /models [status|start|stop|restart|perf]  /perf

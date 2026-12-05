@@ -56,7 +56,7 @@ pub fn handle_cfg_slash(st: &mut ReplState, cmd: &str, a: &str) -> Result<(), St
         }
         "preset" => {
             let idx = preset_index_from_name(a);
-            if !(0..=2).contains(&idx) { return Err("使い方: /preset <code|balanced|creative>".into()); }
+            if !(0..=3).contains(&idx) { return Err("使い方: /preset <code|balanced|creative|chat>".into()); }
             let mut sp = json!({});
             sampling_to_json(&preset_sampling(idx), &mut sp);
             let mut gp = sp.clone();

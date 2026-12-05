@@ -81,7 +81,7 @@ Qwen27.exe fetch <ジョブID> --output .\dl        # 成果物＋ワークス�
 | 覚え書き・予定 | `memory [list\|add <文>\|delete <ID>]`・`schedules [list\|add <指定> <目的>\|delete <ID>]` |
 | ファイル・共有 | `files <会話ID> [path]`・`upload <会話ID> <file...>`・`share <会話ID> [list\|add <IP>\|remove <IP>]` |
 | モデル・調整 | `models [status\|start\|stop\|restart\|perf]`・`perf`・`autotune`・`tune-status`・`tune-apply`・`standby` |
-| 設定・分類 | `settings`・`configure`・`preset <code\|balanced\|creative>`・`reset-sampling`・`gui-settings`・`classify <文>` |
+| 設定・分類 | `settings`・`configure`・`preset <code\|balanced\|creative\|chat>`・`reset-sampling`・`gui-settings`・`classify <文>` |
 
 ### 主なオプション
 
@@ -92,7 +92,7 @@ Qwen27.exe fetch <ジョブID> --output .\dl        # 成果物＋ワークス�
 | 接続・出力 | `--url <URL>`・`--auto-connect` / `--no-connect`・`--json`・`--stream` / `--no-stream`・`-q` / `--quiet`・`--no-color` |
 | 動き方 | `--work-mode <standard\|chat\|coding\|pc_control>`・`--role <planner\|worker>`・`--plan` / `--no-plan` / `--direct` |
 | 量 | `--context <N>`・`--tokens <N>`・`--effort <none\|low\|medium\|xhigh>`・`--budget <N>` |
-| サンプリング | `--preset <code\|balanced\|creative>`・`--temp`・`--top-p`・`--top-k`・`--min-p`・`--repeat-penalty`・`--presence-penalty`・`--frequency-penalty` |
+| サンプリング | `--preset <code\|balanced\|creative\|chat>`・`--temp`・`--top-p`・`--top-k`・`--min-p`・`--repeat-penalty`・`--presence-penalty`・`--frequency-penalty` |
 | 作業の場所 | `--workspace` / `--no-workspace`・`--local-cli` / `--no-local-cli`・`--run-on-pc` / `--server-windows`・`--workdir <フォルダー\|clear>`・`--read-dir <フォルダー>`・`--remove-read-dir <フォルダー>`・`--clear-read-dirs` |
 | PC の操作 | `--pc` / `--no-pc`・`--window <タイトル\|hwnd>`・`--standby` / `--no-standby`・`--shared-desktop`・`--dark-theme` / `--light-theme` |
 | 入出力・履歴 | `--attach <ファイル>`・`--attach-clipboard`・`--conv <会話ID>`・`--parent <ID>`・`--file <goal.txt>`・`--output <先>`・`--full`・`--filter <all\|active\|done>`・`--query <語>`・`--local-only` |

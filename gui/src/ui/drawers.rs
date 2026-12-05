@@ -966,7 +966,11 @@ fn render_tuning_pane<'a>(state: &'a UiState, pal: UiPalette) -> Element<'a, Mes
         ]
         .spacing(6),
         row![
+            preset_btn("チャット (T=0.40)", "chat", p_name == "chat", pal),
             preset_btn("創造・多様 (T=0.70)", "creative", p_name == "creative", pal),
+        ]
+        .spacing(6),
+        row![
             preset_btn("カスタム", "custom", p_name == "custom", pal),
         ]
         .spacing(6),
@@ -1016,16 +1020,32 @@ fn render_tuning_pane<'a>(state: &'a UiState, pal: UiPalette) -> Element<'a, Mes
 
     let vram_used = state
         .perf
-        .get("vramUsedMb")
+        .get("vram")
+        .and_then(|v| v.get("usedMiB"))
+        .or_else(|| state.perf.get("vramUsedMb"))
         .or_else(|| state.perf.get("vramUsedMB"))
         .and_then(|v| v.as_f64())
         .unwrap_or(0.0);
     let vram_tot = state
         .perf
-        .get("vramTotalMb")
+        .get("vram")
+        .and_then(|v| v.get("totalMiB"))
+        .or_else(|| state.perf.get("vramTotalMb"))
         .or_else(|| state.perf.get("vramTotalMB"))
         .and_then(|v| v.as_f64())
         .unwrap_or(0.0);
+    let active_model = state
+        .perf
+        .get("activeModel")
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
+    let gpu_name = state
+        .perf
+        .get("gpu")
+        .and_then(|g| g.get("deviceName"))
+        .or_else(|| state.perf.get("vram").and_then(|v| v.get("deviceName")))
+        .and_then(|v| v.as_str())
+        .unwrap_or("");
     let vram_ratio = if vram_tot > 0.0 {
         (vram_used / vram_tot) as f32
     } else {
@@ -1064,6 +1084,16 @@ fn render_tuning_pane<'a>(state: &'a UiState, pal: UiPalette) -> Element<'a, Mes
         .size(12.0),
     ]
     .spacing(8);
+
+    if !active_model.is_empty() || !gpu_name.is_empty() {
+        let detail = match (!active_model.is_empty(), !gpu_name.is_empty()) {
+            (true, true) => format!("モデル: {} · GPU: {}", active_model, gpu_name),
+            (true, false) => format!("モデル: {}", active_model),
+            (false, true) => format!("GPU: {}", gpu_name),
+            (false, false) => String::new(),
+        };
+        perf_col = perf_col.push(text(detail).size(11.5).color(pal.ink_muted));
+    }
 
     if vram_tot > 0.0 {
         perf_col = perf_col.push(meter_bar(vram_ratio, pal));
@@ -1195,7 +1225,7 @@ fn render_sharing_pane<'a>(state: &'a UiState, pal: UiPalette) -> Element<'a, Me
     let has_conv = state.conversation.as_ref().and_then(|c| c.get("id")).is_some();
     let d = &state.settings_draft;
     let form = row![
-        text_input("192.0.2.50", &d.share_ip)
+        text_input("192.168.1.50", &d.share_ip)
             .on_input(Message::DraftShareIp)
             .size(12.5)
             .padding([6, 9])

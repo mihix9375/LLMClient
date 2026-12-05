@@ -35,7 +35,8 @@ pub fn preset_index_from_name(raw: &str) -> i32 {
         "0" | "code" | "precise" => 0,
         "1" | "balanced" | "standard" => 1,
         "2" | "creative" => 2,
-        "3" | "custom" => 3,
+        "3" | "chat" => 3,
+        "4" | "custom" => 4,
         _ => -1,
     }
 }
@@ -45,6 +46,7 @@ pub fn preset_name_from_index(index: i32) -> &'static str {
         0 => "code",
         1 => "balanced",
         2 => "creative",
+        3 => "chat",
         _ => "custom",
     }
 }
@@ -63,6 +65,15 @@ pub fn preset_sampling(index: i32) -> SamplingValues {
             repeat_penalty: 1.15,
             presence_penalty: 0.10,
             frequency_penalty: 0.10,
+        },
+        3 => SamplingValues {
+            temperature: 0.40,
+            top_p: 0.80,
+            top_k: 20,
+            min_p: 0.08,
+            repeat_penalty: 1.02,
+            presence_penalty: 0.20,
+            frequency_penalty: 0.0,
         },
         _ => SamplingValues::default(),
     }
@@ -100,7 +111,17 @@ pub fn infer_preset_index(v: &SamplingValues) -> i32 {
     {
         return 2;
     }
-    3
+    if close(v.temperature, 0.40)
+        && close(v.top_p, 0.80)
+        && v.top_k == 20
+        && close(v.min_p, 0.08)
+        && close(v.repeat_penalty, 1.02)
+        && close(v.presence_penalty, 0.20)
+        && close(v.frequency_penalty, 0.0)
+    {
+        return 3;
+    }
+    4
 }
 
 pub fn is_valid_work_mode(mode: &str) -> bool {
@@ -603,8 +624,8 @@ pub fn parse_cli_args(args: &[String]) -> Result<CliArgs, String> {
             }
             "--preset" => {
                 let idx = preset_index_from_name(&need_val(raw)?);
-                if !(0..=2).contains(&idx) {
-                    return Err("preset must be code, balanced, or creative".into());
+                if !(0..=3).contains(&idx) {
+                    return Err("preset must be code, balanced, creative, or chat".into());
                 }
                 let s = preset_sampling(idx);
                 let mut sp = Value::Object(out.server_patch.clone());
@@ -1026,6 +1047,13 @@ mod tests {
         assert_eq!(parsed.gui_patch["samplingPreset"], "balanced");
         assert_eq!(parsed.server_patch["temperature"], 0.2);
 
+        let chat_preset = parse_cli_args(&["Qwen27.exe".into(), "--api".into(), "gui-settings".into(), "--preset".into(), "chat".into()]).unwrap();
+        assert_eq!(chat_preset.gui_patch["samplingPreset"], "chat");
+        assert_eq!(chat_preset.server_patch["temperature"], 0.4);
+        assert_eq!(chat_preset.server_patch["presence_penalty"], 0.2);
+        assert_eq!(infer_preset_index(&preset_sampling(3)), 3);
+        assert_eq!(preset_name_from_index(3), "chat");
+
         let ext = vec![
             "Qwen27.exe".into(),
             "--api".into(),
@@ -1072,7 +1100,7 @@ mod tests {
         let _ = fs::create_dir_all(&cand_dir);
         fs::write(
             cand_dir.join("https-server.json"),
-            r#"{"url":"https://192.0.2.10:8443","urls":["https://192.0.2.10:8443","https://198.51.100.10:8443"]}"#,
+            r#"{"url":"https://localhost:8443","urls":["https://localhost:8443","https://198.51.100.10:8443"]}"#,
         )
         .unwrap();
         let cands = resolve_api_candidates(&cand_dir, "http://127.0.0.1:18090");
@@ -1080,7 +1108,7 @@ mod tests {
         assert_eq!(
             cands,
             vec![
-                "https://192.0.2.10:8443".to_string(),
+                "https://localhost:8443".to_string(),
                 "https://198.51.100.10:8443".to_string()
             ]
         );

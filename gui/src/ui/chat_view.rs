@@ -25,12 +25,12 @@ pub struct SlashOption {
 }
 
 pub const SLASH_ITEMS: &[SlashOption] = &[
-    SlashOption { cmd: "/plan ", label: "/plan <task>", desc: "事前調査と実行計画 (Direct 27B)", disabled: false },
+    SlashOption { cmd: "/plan ", label: "/plan <task>", desc: "事前調査と実行計画 (Direct)", disabled: false },
     SlashOption { cmd: "/goal ", label: "/goal <task>", desc: "検証完了まで自律ループで徹底遂行", disabled: false },
     SlashOption { cmd: "!compact", label: "/compact", desc: "会話履歴を要約・圧縮", disabled: false },
     SlashOption { cmd: "/grill-me ", label: "/grill-me <topic>", desc: "実装前の仕様曖昧さを質問で明確化", disabled: false },
     SlashOption { cmd: "/boost ", label: "/boost <task>", desc: "推論強化・多角検証で解決", disabled: false },
-    SlashOption { cmd: "/teamwork ", label: "/teamwork <task>", desc: "設計→実装→検証の工程分離実行 (Direct 27B)", disabled: false },
+    SlashOption { cmd: "/teamwork ", label: "/teamwork <task>", desc: "設計→実装→検証の工程分離実行 (Direct)", disabled: false },
     SlashOption { cmd: "/learn ", label: "/learn <note|list>", desc: "知見を学習メモリへ保存・一覧表示", disabled: false },
     SlashOption { cmd: "/browser ", label: "/browser <task>", desc: "Web検索・画面確認を優先実行", disabled: false },
     SlashOption { cmd: "/schedule ", label: "/schedule <in 10m|every 1h|list>", desc: "遅延・定期ジョブ登録・管理", disabled: false },
@@ -78,6 +78,28 @@ fn status_jp(s: &str) -> &str {
     }
 }
 
+fn active_model_label(state: &UiState) -> String {
+    state
+        .perf
+        .get("activeModel")
+        .and_then(|v| v.as_str())
+        .filter(|s| !s.is_empty() && *s != "qwen27")
+        .map(str::to_string)
+        .unwrap_or_else(|| "Qwen".to_string())
+}
+
+fn short_model_badge(label: &str) -> String {
+    if label.contains("Qwen4-35B") || label.starts_with("Qwen4") {
+        "Qwen4".to_string()
+    } else if label.contains("27B") {
+        "27B".to_string()
+    } else if label.chars().count() <= 10 {
+        label.to_string()
+    } else {
+        "Main".to_string()
+    }
+}
+
 fn model_badge(job: &Value) -> &'static str {
     let opts = job.get("options");
     let role = opts.and_then(|o| o.get("modelRole")).and_then(|v| v.as_str()).unwrap_or("");
@@ -86,13 +108,13 @@ fn model_badge(job: &Value) -> &'static str {
     if role == "worker" {
         "8B + LoRA"
     } else if wm == "pc_control" {
-        "Qwen27 · PC操作"
+        "Qwen · PC操作"
     } else if wm == "chat" {
-        "Qwen27 · チャット"
+        "Qwen · チャット"
     } else if pm {
-        "Qwen27 · Plan委譲"
+        "Qwen · Plan委譲"
     } else {
-        "Qwen27 · Direct"
+        "Qwen · Direct"
     }
 }
 
@@ -476,7 +498,7 @@ fn render_welcome<'a>(state: &'a UiState, pal: UiPalette) -> Element<'a, Message
             if state.connected { PillKind::Ok } else { PillKind::Neutral },
         )),
         container(
-            text("27B Direct")
+            text(format!("{} Direct", active_model_label(state)))
                 .size(12.0)
                 .font(UI_FONT_BOLD)
         )
@@ -527,7 +549,7 @@ fn render_welcome<'a>(state: &'a UiState, pal: UiPalette) -> Element<'a, Message
 
     container(
         column![
-            text("Qwen27").size(22.0).font(UI_FONT_BOLD),
+            text(active_model_label(state)).size(22.0).font(UI_FONT_BOLD),
             pills.wrap(),
             starter_cards,
         ]
@@ -1471,11 +1493,13 @@ fn render_composer<'a>(state: &'a UiState, pal: UiPalette) -> Element<'a, Messag
             text_editor::Binding::from_key_press(kp)
         });
 
+    let active_model = active_model_label(state);
+    let badge_lbl = short_model_badge(&active_model);
     let mode_opt = WorkModeOpt::from_str(state.gui.get("workMode").and_then(|v| v.as_str()).unwrap_or("standard"));
     let model_seg = container(
         row![
             container(
-                text("27B")
+                text(badge_lbl)
                     .size(12.0)
                     .font(UI_FONT_BOLD)
                     .color(pal.accent)
@@ -1525,9 +1549,9 @@ fn render_composer<'a>(state: &'a UiState, pal: UiPalette) -> Element<'a, Messag
         .and_then(|v| v.as_f64())
         .unwrap_or(0.0);
     let sum_lbl = if tps > 0.0 {
-        format!("Qwen27 / {}k · {:.1}tok/s", ctx / 1000, tps)
+        format!("{} / {}k · {:.1}tok/s", active_model, ctx / 1000, tps)
     } else {
-        format!("Qwen27 / {}k", ctx / 1000)
+        format!("{} / {}k", active_model, ctx / 1000)
     };
 
     let waiting_user = state
@@ -1545,7 +1569,7 @@ fn render_composer<'a>(state: &'a UiState, pal: UiPalette) -> Element<'a, Messag
             .padding([5, 9])
             .style(theme::pick_list_style(pal))
             .menu_style(theme::pick_menu_style(pal)),
-        button(text("Direct 27B").size(12.0).font(UI_FONT_BOLD).wrapping(Wrapping::None))
+        button(text("Direct").size(12.0).font(UI_FONT_BOLD).wrapping(Wrapping::None))
             .padding([5, 10])
             .style(theme::btn_chip(pal, false)),
         button(text(sum_lbl).size(12.0).wrapping(Wrapping::None))

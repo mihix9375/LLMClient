@@ -245,7 +245,7 @@ impl AppController {
                 "--preset" => {
                     if let Some(v) = next_val() {
                         let idx = preset_index_from_name(&v);
-                        if (0..=2).contains(&idx) {
+                        if (0..=3).contains(&idx) {
                             let s = preset_sampling(idx);
                             sampling_to_json(&s, &mut gui);
                             gui["samplingPreset"] = json!(preset_name_from_index(idx));
@@ -1960,7 +1960,7 @@ impl AppController {
                 }
                 "help" => {
                     let guide = "\
-[agy スラッシュコマンド (Direct 27B)]\n\
+[agy スラッシュコマンド (Direct)]\n\
 /plan <task>         事前調査・変更手順・検証計画を作成\n\
 /goal <task>         ビルド・検証完了まで自律ループで徹底遂行\n\
 /compact [focus]     現在の会話を圧縮してコンテキスト負荷を軽減\n\

@@ -11,6 +11,7 @@ export const SAMPLING_PRESETS = Object.freeze({
   code: { temperature: 0.05, top_p: 0.95, top_k: 40, min_p: 0.05, repeat_penalty: 1.10, presence_penalty: 0.0, frequency_penalty: 0.0 },
   balanced: { temperature: 0.20, top_p: 0.95, top_k: 40, min_p: 0.05, repeat_penalty: 1.10, presence_penalty: 0.0, frequency_penalty: 0.0 },
   creative: { temperature: 0.70, top_p: 0.95, top_k: 60, min_p: 0.03, repeat_penalty: 1.15, presence_penalty: 0.10, frequency_penalty: 0.10 },
+  chat: { temperature: 0.40, top_p: 0.80, top_k: 20, min_p: 0.08, repeat_penalty: 1.02, presence_penalty: 0.20, frequency_penalty: 0.0 },
 });
 
 export const DEFAULT_GUI_SETTINGS = Object.freeze({
@@ -28,6 +29,7 @@ export function presetFromName(raw)
   if (key === '0' || key === 'code' || key === 'precise') return 'code';
   if (key === '1' || key === 'balanced' || key === 'standard') return 'balanced';
   if (key === '2' || key === 'creative') return 'creative';
+  if (key === '3' || key === 'chat') return 'chat';
   throw Error(`Unknown sampling preset: ${raw}`);
 }
 

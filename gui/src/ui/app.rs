@@ -140,7 +140,7 @@ impl ModelRoleOpt {
 impl fmt::Display for ModelRoleOpt {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
-            Self::Planner => "27B",
+            Self::Planner => "Main",
             Self::Worker => "8B + LoRA",
         })
     }
@@ -181,7 +181,7 @@ impl fmt::Display for EffortOpt {
         f.write_str(match self {
             Self::None => "none (オフ)",
             Self::Low => "low",
-            Self::Medium => "medium",
+            Self::Medium => "medium (Qwen4: high)",
             Self::XHigh => "xhigh",
         })
     }
@@ -1709,11 +1709,17 @@ impl UiState {
             }
             Message::SelectPreset(name) => {
                 self.settings_draft.sampling_preset = name.clone();
-                let (t, tp, tk, mp, rp, pp, fp) = match name.as_str() {
-                    "balanced" => (0.20, 0.95, 40, 0.05, 1.10, 0.0, 0.0),
-                    "creative" => (0.70, 0.95, 60, 0.03, 1.15, 0.10, 0.10),
-                    _ => (0.05, 0.95, 40, 0.05, 1.10, 0.0, 0.0),
-                };
+                let idx = crate::config::preset_index_from_name(&name);
+                let s = crate::config::preset_sampling(if (0..=3).contains(&idx) { idx } else { 0 });
+                let (t, tp, tk, mp, rp, pp, fp) = (
+                    s.temperature,
+                    s.top_p,
+                    s.top_k,
+                    s.min_p,
+                    s.repeat_penalty,
+                    s.presence_penalty,
+                    s.frequency_penalty,
+                );
                 self.settings_draft.temperature = t;
                 self.settings_draft.top_p = tp;
                 self.settings_draft.top_k = tk;
@@ -2196,7 +2202,7 @@ mod tests {
             pc_windows: Vec::new(),
             selected_window_id: 0,
             selected_window_title: String::new(),
-            local_workdir: "C:\\Qwen27Work".into(),
+            local_workdir: "E:\\AIProduction\\qwen27_framework".into(),
             read_roots: Vec::new(),
             workers_panels: Vec::new(),
             files_items: Vec::new(),
